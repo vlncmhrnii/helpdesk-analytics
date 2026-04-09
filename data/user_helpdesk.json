@@ -1,0 +1,52 @@
+[
+  {
+    "user_id": "USR01",
+    "name": "Destri Rahma Wani",
+    "position": "Helpdesk"
+  },
+  {
+    "user_id": "USR02",
+    "name": "Judarna Khoirunnisa Anjalina",
+    "position": "Senior Helpdesk"
+  },
+  {
+    "user_id": "USR03",
+    "name": "Achmad Yogi Maulana",
+    "position": "Helpdesk"
+  },
+  {
+    "user_id": "USR04",
+    "name": "Reski Windradiaksa",
+    "position": "Helpdesk"
+  },
+  {
+    "user_id": "USR05",
+    "name": "Devano Danendra Rafif",
+    "position": "Helpdesk"
+  },
+  {
+    "user_id": "USR06",
+    "name": "Iman Carrazi Syamsidi",
+    "position": "Helpdesk"
+  },
+  {
+    "user_id": "USR07",
+    "name": "Angelica Regina Irvan",
+    "position": "Senior Helpdesk"
+  },
+  {
+    "user_id": "USR08",
+    "name": "Nadhila Bazhlina",
+    "position": "Helpdesk"
+  },
+  {
+    "user_id": "USR09",
+    "name": "Valencia Maharani Sonia Putri",
+    "position": "Senior Helpdesk"
+  },
+  {
+    "user_id": "USR10",
+    "name": "Muhammad Rafi Irvansyah",
+    "position": "Helpdesk"
+  }
+]
