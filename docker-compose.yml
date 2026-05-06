@@ -1,0 +1,148 @@
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: helpdesk
+      POSTGRES_PASSWORD: helpdesk123
+      POSTGRES_DB: helpdesk_analytics
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helpdesk"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis broker
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI application
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: helpdesk_analytics
+      DB_USER: helpdesk
+      DB_PASSWORD: helpdesk123
+      REDIS_URL: redis://redis:6379/0
+      PORT: 8001
+      CORS_ALLOW_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      JWT_SECRET_KEY: helpdeskanalytics123#
+      JWT_REFRESH_SECRET_KEY: helpdeskanalytics123#
+      JWT_ACCESS_EXPIRATION_MINUTES: 15
+      JWT_REFRESH_EXPIRATION_DAYS: 7
+      ENABLE_HMAC_SIGNATURE: false
+      CLIENT_SECRET: helpdeskanalytics123#
+      SIGNATURE_TOLERANCE_SECONDS: 300
+      REFRESH_COOKIE_NAME: refresh_token
+      REFRESH_COOKIE_SECURE: false
+      REFRESH_COOKIE_SAMESITE: lax
+      REFRESH_COOKIE_PATH: /api/auth
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+
+  # Celery worker
+  # (Run locally: .\scripts\start-celery-worker.ps1)
+
+  # Celery worker (production): worker process, separate container
+  celery-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      CELERY_CONCURRENCY: "2"
+      PYTHONPATH: /app
+    command: >
+      sh -c "celery -A app.workers.celery_app worker --loglevel=info --concurrency=$${CELERY_CONCURRENCY:-2} -E"
+    volumes:
+      - .:/app
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping --timeout=5 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Celery Beat scheduler (production): responsible only for scheduling
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      PYTHONPATH: /app
+    command: >
+      sh -c "celery -A app.workers.celery_app beat --loglevel=info --pidfile=/tmp/celerybeat.pid"
+    volumes:
+      - .:/app
+
+  # Flower: Celery monitoring UI (expose only to trusted network / behind auth)
+  flower:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://redis:6379/0}
+      FLOWER_BASIC_AUTH: ${FLOWER_BASIC_AUTH}
+      PYTHONPATH: /app
+    ports:
+      - "5555:5555"
+    volumes:
+      - .:/app
+    command: >
+      sh -c "celery --broker=$${CELERY_BROKER_URL} -A app.workers.celery_app flower --port=5555 --basic_auth=$${FLOWER_BASIC_AUTH}"
+
+  # Celery Beat scheduler
+  # (Run locally: .\scripts\start-celery-beat.ps1)
+
+volumes:
+  postgres_data:
+  redis_data:

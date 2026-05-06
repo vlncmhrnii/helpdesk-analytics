@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Python: Pipeline Module",
+      "name": "Python: ETL Worker Module",
       "type": "debugpy",
       "request": "launch",
-      "module": "pipeline.main",
+      "module": "app.workers.main",
       "cwd": "${workspaceFolder}",
       "justMyCode": true
     }

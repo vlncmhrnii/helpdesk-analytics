@@ -1,0 +1,375 @@
+{
+  "info": {
+    "name": "Helpdesk Analytics API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Postman collection untuk Helpdesk Analytics API. Quick start: jalankan Auth/Login dulu, pastikan accessToken terisi, lalu panggil endpoint protected. Collection ini menyertakan request auth, performance, summaries, behaviors, growth, dan system. Untuk endpoint non-auth, pre-request script akan mengisi X-TIMESTAMP dan X-SIGNATURE secara otomatis memakai CLIENT_SECRET dari environment/collection variable."
+  },
+  "item": [
+    {
+      "name": "01 Authentication",
+      "item": [
+        {
+          "name": "POST /api/auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"joko_santoso\",\n  \"email\": \"joko@example.com\",\n  \"password\": \"password123\",\n  \"full_name\": \"Joko Santoso\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"vlncmhrni\",\n  \"password\": \"Abc12345\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  if (json && json.access_token) {",
+                  "    pm.collectionVariables.set('accessToken', json.access_token);",
+                  "  }",
+                  "} catch (error) {",
+                  "  // ignore non-JSON responses",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "vlncmhrni",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Abc12345",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  if (json && json.access_token) {",
+                  "    pm.collectionVariables.set('accessToken', json.access_token);",
+                  "  }",
+                  "} catch (error) {",
+                  "  // ignore non-JSON responses",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/auth/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "POST /api/auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/refresh"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  if (json && json.access_token) {",
+                  "    pm.collectionVariables.set('accessToken', json.access_token);",
+                  "  }",
+                  "} catch (error) {",
+                  "  // ignore non-JSON responses",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /api/auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Performance",
+      "item": [
+        {
+          "name": "POST /api/performance/productivity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/performance/productivity",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"weekly\",\n  \"year\": 2026,\n  \"month\": 4,\n  \"week_of_month\": 2,\n  \"sort_by\": \"productivity_score\",\n  \"sort\": \"desc\",\n  \"limit\": \"10\",\n  \"helpdesk_name\": \"andi\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Summaries",
+      "item": [
+        {
+          "name": "POST /api/summaries/trend",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/summaries/trend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"weekly\",\n  \"year\": 2026,\n  \"month\": 4,\n  \"week_of_month\": 4,\n  \"sort_by\": \"all\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Behaviors",
+      "item": [
+        {
+          "name": "POST /api/behaviors/hourly",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/behaviors/hourly",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"monthly\",\n  \"year\": 2026,\n  \"month\": 4,\n  \"sort_by\": \"helpdesk\",\n  \"helpdesk_name\": \"reski\",\n  \"sort\": \"asc\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Growth",
+      "item": [
+        {
+          "name": "POST /api/growth/trend",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/growth/trend",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"weekly\",\n  \"year\": 2026,\n  \"month\": 4,\n  \"week_of_month\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 System",
+      "item": [
+        {
+          "name": "GET /api/system/etl-last-run",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/system/etl-last-run"
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const path = pm.request.url.getPath();",
+          "if (path.startsWith('/api/auth')) {",
+          "  return;",
+          "}",
+          "if (!path.startsWith('/api/')) {",
+          "  return;",
+          "}",
+          "const timestamp = new Date().toISOString();",
+          "let rawBody = '';",
+          "if (pm.request.body && pm.request.body.mode === 'raw') {",
+          "  rawBody = pm.request.body.raw || '';",
+          "}",
+          "let minifiedBody = '';",
+          "if (rawBody) {",
+          "  try {",
+          "    minifiedBody = JSON.stringify(JSON.parse(rawBody));",
+          "  } catch (error) {",
+          "    minifiedBody = rawBody.trim();",
+          "  }",
+          "}",
+          "const bodyHash = CryptoJS.SHA256(minifiedBody).toString(CryptoJS.enc.Hex);",
+          "const stringToSign = [pm.request.method.toUpperCase(), path, bodyHash, timestamp].join(':');",
+          "const secret = pm.collectionVariables.get('clientSecret') || '';",
+          "const signature = CryptoJS.HmacSHA512(stringToSign, secret).toString(CryptoJS.enc.Hex);",
+          "pm.request.headers.upsert({ key: 'X-TIMESTAMP', value: timestamp });",
+          "pm.request.headers.upsert({ key: 'X-SIGNATURE', value: signature });"
+        ]
+      }
+    },
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const path = pm.request.url.getPath();",
+          "const needsAuth = path.startsWith('/api/summaries') || path.startsWith('/api/behaviors') || path.startsWith('/api/growth') || path.startsWith('/api/performance') || path.startsWith('/api/system');",
+          "if (!needsAuth) {",
+          "  return;",
+          "}",
+          "const token = (pm.collectionVariables.get('accessToken') || '').trim();",
+          "if (!token) {",
+          "  throw new Error('accessToken belum terisi. Jalankan POST /api/auth/login dulu, lalu coba lagi.');",
+          "}",
+          "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "clientSecret",
+      "value": "helpdeskanalytics123#"
+    },
+    {
+      "key": "refreshCookieName",
+      "value": "refresh_token"
+    }
+  ]
+}

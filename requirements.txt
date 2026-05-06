@@ -3,3 +3,12 @@ uvicorn
 psycopg2-binary
 python-dotenv
 polars
+celery
+redis
+requests
+pandas
+PyJWT
+passlib[bcrypt]
+bcrypt==4.0.1
+python-multipart
+flower
